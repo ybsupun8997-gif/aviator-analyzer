@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviator Analyzer</title>
+<style>
+body{background:#101820;color:white;font-family:Arial,sans-serif;padding:15px;margin:0}
+h2{text-align:center;color:#35e28a}
+.card{background:#1d2b36;padding:15px;border-radius:12px;margin:12px 0}
+input,button{padding:13px;border:0;border-radius:8px;font-size:16px}
+input{width:90%;background:#fff}
+button{background:#18b96b;color:white;font-weight:bold;margin-top:10px}
+.big{font-size:30px;color:#38e88c;text-align:center}
+small{color:#bbb}
+</style>
+</head>
+<body>
+<h2>✈ AVIATOR ANALYZER</h2>
+<div class="card">
+<h3>නව වටයක අගය ඇතුළත් කරන්න</h3>
+<input id="value" type="number" step="0.01" min="1" placeholder="උදා: 2.45">
+<br>
+<button onclick="addRound()">අගය ඇතුළත් කරන්න</button>
+</div>
+<div class="card">
+<h3>සමස්ත දත්ත</h3>
+<div class="big" id="total">0</div>
+<small>ඇතුළත් කළ වට ගණන</small>
+</div>
+<div class="card">
+<h3>සීමා අනුව සංඛ්‍යාතය</h3>
+<div id="stats"></div>
+</div>
+<div class="card">
+<h3>මෑත වට 20</h3>
+<div id="recent"></div>
+</div>
+<div class="card">
+<h3>දත්ත විශ්ලේෂණය</h3>
+<div id="analysis"></div>
+</div>
+<button onclick="clearData()">සියලු දත්ත මකන්න</button>
+<script>
+let rounds=JSON.parse(localStorage.getItem("aviatorData")||"[]");
+function addRound(){
+let v=Number(document.getElementById("value").value);
+if(!v||v<1)return alert("නිවැරදි අගයක් ඇතුළත් කරන්න");
+rounds.push(v);
+if(rounds.length>1000)rounds.shift();
+localStorage.setItem("aviatorData",JSON.stringify(rounds));
+document.getElementById("value").value="";
+show();
+}
+function show(){
+document.getElementById("total").innerText=rounds.length;
+let ranges=[[1,1.5],[1.5,2],[2,3],[3,5],[5,10],[10,Infinity]];
+document.getElementById("stats").innerHTML=ranges.map(r=>{
+let n=rounds.filter(x=>x>=r[0]&&x<r[1]).length;
+return `${r[0]}x - ${r[1]===Infinity?"ඉහළ":r[1]+"x"} : ${n} (${rounds.length?(n/rounds.length*100).toFixed(1):0}%)`;
+}).join("<br><br>");
+document.getElementById("recent").innerText=rounds.slice(-20).reverse().map(x=>x.toFixed(2)+"x").join(" | ");
+let last=rounds.slice(-20);
+let avg=last.length?last.reduce((a,b)=>a+b,0)/last.length:0;
+document.getElementById("analysis").innerHTML=
+`මෑත වට 20 සාමාන්‍යය: ${avg.toFixed(2)}x<br>
+අඩුම අගය: ${last.length?Math.min(...last).toFixed(2):0}x<br>
+වැඩිම අගය: ${last.length?Math.max(...last).toFixed(2):0}x<br><br>
+මෙය අතීත දත්ත පිළිබඳ විශ්ලේෂණයක් පමණි. ඊළඟ වටය පුරෝකථනය කළ නොහැක.`;
+}
+function clearData(){
+if(confirm("සියලු දත්ත මකන්නද?")){
+rounds=[];
+localStorage.removeItem("aviatorData");
+show();
+}}
+show();
+</script>
+</body>
+</html>
