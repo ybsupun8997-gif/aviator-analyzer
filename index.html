@@ -4,231 +4,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aviator Analyzer V2</title>
+<title>Aviator Analyzer</title>
 <style>
 *{box-sizing:border-box}
-body{background:#101820;color:white;font-family:Arial,sans-serif;padding:12px;margin:0}
-h2{text-align:center;color:#35e28a}
-.card{background:#1d2b36;padding:15px;border-radius:12px;margin:12px 0}
-input,button,select{padding:13px;border:0;border-radius:8px;font-size:16px}
-input{width:100%;background:white;color:#111}
-button{background:#18b96b;color:white;font-weight:bold;margin-top:9px;width:100%}
-button.danger{background:#bd4141}
-button.secondary{background:#315b77}
-.big{font-size:32px;color:#38e88c;text-align:center}
-small{color:#bbb}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1;min-width:100px}
-.stat{margin:12px 0}
-.bar{height:9px;background:#344550;border-radius:8px;overflow:hidden;margin-top:5px}
-.fill{height:100%;background:#35e28a}
-.value{color:#38e88c;font-weight:bold}
-select{background:#fff;color:#111;width:100%;margin-top:8px}
-.history{line-height:2;overflow-wrap:anywhere}
-.note{color:#ffd36b;font-size:13px;line-height:1.6}
+body{margin:0;padding:16px;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif}
+h2,h3{color:#42e6a4}
+.card{background:#1d2a3d;padding:15px;border-radius:13px;margin:13px 0}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:8px;font-size:16px}
+input,select{background:#fff;color:#111}
+button{background:#16b981;color:#071b15;font-weight:bold}
+.danger{background:#e34c4c;color:white}
+.small{color:#b9c5d5;font-size:13px}
+.stat{font-size:22px;font-weight:bold;color:#42e6a4}
+.bar{height:12px;background:#35445a;border-radius:8px;overflow:hidden;margin:6px 0}
+.fill{height:100%;background:#16c995}
+.item{padding:8px 0;border-bottom:1px solid #35445a}
 </style>
 </head>
 <body>
-
-<h2>✈ AVIATOR ANALYZER V2</h2>
-<p style="text-align:center;color:#35e28a">
-STATISTICAL ANALYSIS SYSTEM
-</p>
+<h2>✈️ AVIATOR ANALYZER</h2>
+<p class="small">දත්ත මත පදනම් වූ සංඛ්‍යාන විශ්ලේෂකය</p>
 
 <div class="card">
-<h3>➕ නව වටයක අගය ඇතුළත් කරන්න</h3>
-<input id="value" type="number" step="0.01" min="1"
-placeholder="උදා: 2.45">
-<button onclick="addRound()">අගය ඇතුළත් කරන්න</button>
-<div class="row">
-<button class="secondary" onclick="undoRound()">අවසන් වටය ඉවත් කරන්න</button>
-<button class="secondary" onclick="exportData()">දත්ත Download කරන්න</button>
-</div>
+<h3>නව රවුමක් ඇතුළත් කරන්න</h3>
+<input id="multiplier" type="number" min="1" step="0.01" placeholder="උදා: 2.45">
+<button onclick="addRound()">දත්ත ඇතුළත් කරන්න</button>
+<p class="small">දැනට ඇති දත්ත: <span id="total">0</span> / 1000</p>
 </div>
 
 <div class="card">
-<h3>📊 සමස්ත දත්ත</h3>
-<div class="big" id="total">0</div>
-<p style="text-align:center"><small>ඇතුළත් කළ වට ගණන</small></p>
-</div>
-
-<div class="card">
-<h3>📈 සීමා අනුව සංඛ්‍යාතය</h3>
-<div id="stats"></div>
-</div>
-
-<div class="card">
-<h3>🔍 රටා විශ්ලේෂණය</h3>
-<label>විශ්ලේෂණය කළ යුතු වට ගණන</label>
-<select id="window" onchange="show()">
-<option value="20">අවසන් වට 20</option>
-<option value="50">අවසන් වට 50</option>
-<option value="100">අවසන් වට 100</option>
+<h3>විශ්ලේෂණ කාල සීමාව</h3>
+<select id="period" onchange="show()">
+<option value="20">අවසාන රවුම් 20</option>
+<option value="50">අවසාන රවුම් 50</option>
+<option value="100">අවසාන රවුම් 100</option>
+<option value="1000">සියලු රවුම් 1000</option>
 </select>
-<div id="analysis"></div>
+<div id="summary"></div>
 </div>
 
 <div class="card">
-<h3>📉 මෑත වටවල වෙනස්වීම්</h3>
-<div id="trend"></div>
+<h3>අගයන් අනුව සංඛ්‍යාතය</h3>
+<div id="ranges"></div>
 </div>
 
 <div class="card">
-<h3>🕒 මෑත වට 20</h3>
-<div id="recent" class="history"></div>
+<h3>වැඩිපුර වාර්තා වූ පරාස</h3>
+<div id="topRanges"></div>
 </div>
 
 <div class="card">
-<h3>💾 දත්ත ගබඩාව</h3>
-<p>දත්ත ගබඩා සීමාව: වට 1000</p>
-<p>දැනට ගබඩා කර ඇති වට: <b id="saved">0</b></p>
-<p class="note">දත්ත මෙම Browser එකේ ගබඩා වේ. Browser දත්ත මකා දැමුවහොත් දත්ත නැති විය හැක. නිතර Download කර Backup තබාගන්න.</p>
+<h3>අවසාන රවුම් 20</h3>
+<div id="recent"></div>
 </div>
 
 <div class="card">
-<h3>⚠️ වැදගත් දැනුම්දීම</h3>
-<p class="note">
-මෙම පද්ධතිය පැරණි ප්‍රතිඵල සංඛ්‍යානමය වශයෙන් විශ්ලේෂණය කරයි.
-Aviator හි ඊළඟ ප්‍රතිඵලය නිශ්චිතව දැනගැනීමට හෝ Crash එක පුරෝකථනය කිරීමට නොහැක.
-</p>
+<h3>දත්ත කළමනාකරණය</h3>
+<button onclick="undo()">අවසාන රවුම ඉවත් කරන්න</button>
+<button onclick="downloadCSV()">දත්ත Download කරන්න</button>
+<button class="danger" onclick="clearAll()">සියලු දත්ත මකන්න</button>
 </div>
 
-<button class="danger" onclick="clearData()">සියලු දත්ත මකන්න</button>
+<div class="card small">
+<strong>වැදගත් දැනුම්දීම:</strong><br>
+මෙම යෙදුම පසුගිය රවුම්වල සංඛ්‍යානමය රටා පමණක් විශ්ලේෂණය කරයි. ඊළඟ රවුමේ ප්‍රතිඵලය හෝ Crash අගය නිශ්චිතව අනාවැකි කිව නොහැක.
+</div>
 
 <script>
-// පැරණි දත්ත ආරක්ෂා කරන storage key එක
 let rounds=[];
 try{
-rounds=JSON.parse(localStorage.getItem("aviatorData")||"[]");
-if(!Array.isArray(rounds))rounds=[];
-rounds=rounds.map(Number).filter(x=>Number.isFinite(x)&&x>=1);
-}catch(e){rounds=[];}
+ const saved=JSON.parse(localStorage.getItem("aviatorData")||"[]");
+ if(Array.isArray(saved)){
+  rounds=saved.map(Number).filter(x=>Number.isFinite(x)&&x>=1).slice(-1000);
+ }
+}catch(e){rounds=[]}
 
 function save(){
-localStorage.setItem("aviatorData",JSON.stringify(rounds));
+ localStorage.setItem("aviatorData",JSON.stringify(rounds));
 }
 
 function addRound(){
-let input=document.getElementById("value");
-let v=Number(input.value);
-
-if(!input.value || !Number.isFinite(v) || v<1){
-alert("නිවැරදි අගයක් ඇතුළත් කරන්න");
-return;
+ const input=document.getElementById("multiplier");
+ const value=Number(input.value);
+ if(!input.value||!Number.isFinite(value)||value<1){
+  alert("1 හෝ ඊට වැඩි නිවැරදි අගයක් ඇතුළත් කරන්න.");
+  return;
+ }
+ rounds.push(value);
+ if(rounds.length>1000)rounds.shift();
+ save();
+ input.value="";
+ show();
 }
 
-rounds.push(v);
-if(rounds.length>1000)rounds.shift();
-
-save();
-input.value="";
-show();
+function undo(){
+ if(!rounds.length){alert("දත්ත නැත.");return;}
+ rounds.pop();
+ save();
+ show();
 }
 
-function undoRound(){
-if(!rounds.length){
-alert("ඉවත් කිරීමට වට නැත");
-return;
-}
-if(confirm("අවසන් වටය ඉවත් කරන්නද?")){
-rounds.pop();
-save();
-show();
-}
-}
-
-function clearData(){
-if(confirm("සියලු දත්ත මකා දමන්නද?")){
-rounds=[];
-save();
-show();
-}
-}
-
-function exportData(){
-let content="Round,Multiplier\n";
-rounds.forEach((v,i)=>{
-content+=(i+1)+","+v+"\n";
-});
-let blob=new Blob([content],{type:"text/csv"});
-let url=URL.createObjectURL(blob);
-let a=document.createElement("a");
-a.href=url;
-a.download="aviator-data.csv";
-a.click();
-URL.revokeObjectURL(url);
-}
-
-function average(arr){
-if(!arr.length)return 0;
-return arr.reduce((a,b)=>a+b,0)/arr.length;
+function clearAll(){
+ if(confirm("සියලු දත්ත මකා දැමීමට අවශ්‍යද?")){
+  rounds=[];
+  save();
+  show();
+ }
 }
 
 function show(){
-document.getElementById("total").innerText=rounds.length;
-document.getElementById("saved").innerText=rounds.length;
+ const total=rounds.length;
+ document.getElementById("total").textContent=total;
+ const period=Number(document.getElementById("period").value);
+ const data=rounds.slice(-period);
+ const count=data.length;
+ const avg=count?data.reduce((a,b)=>a+b,0)/count:0;
+ const min=count?Math.min(...data):0;
+ const max=count?Math.max(...data):0;
 
-let ranges=[
-[1,1.5],[1.5,2],[2,3],
-[3,5],[5,10],[10,Infinity]
-];
+ document.getElementById("summary").innerHTML=`
+ <div class="item">විශ්ලේෂණය කළ රවුම්: <span class="stat">${count}</span></div>
+ <div class="item">සාමාන්‍ය අගය: <span class="stat">${avg.toFixed(2)}x</span></div>
+ <div class="item">අවම අගය: <span class="stat">${min.toFixed(2)}x</span></div>
+ <div class="item">උපරිම අගය: <span class="stat">${max.toFixed(2)}x</span></div>
+ `;
 
-document.getElementById("stats").innerHTML=ranges.map(r=>{
-let n=rounds.filter(x=>x>=r[0]&&x<r[1]).length;
-let pct=rounds.length?n/rounds.length*100:0;
-let name=r[1]===Infinity?"10x - ඉහළ":
-r[0]+"x - "+r[1]+"x";
+ const bins=[
+  {name:"1.00x – 1.49x",test:x=>x>=1&&x<1.5},
+  {name:"1.50x – 1.99x",test:x=>x>=1.5&&x<2},
+  {name:"2.00x – 2.99x",test:x=>x>=2&&x<3},
+  {name:"3.00x – 4.99x",test:x=>x>=3&&x<5},
+  {name:"5.00x – 9.99x",test:x=>x>=5&&x<10},
+  {name:"10.00x හෝ වැඩි",test:x=>x>=10}
+ ];
+ bins.forEach(b=>b.count=data.filter(b.test).length);
+ bins.forEach(b=>b.percent=count?b.count/count*100:0);
 
-return `<div class="stat">
-<div>${name} :
-<b class="value">${n} (${pct.toFixed(1)}%)</b></div>
-<div class="bar">
-<div class="fill" style="width:${pct}%"></div>
-</div>
-</div>`;
-}).join("");
+ document.getElementById("ranges").innerHTML=bins.map(b=>`
+ <div class="item">${b.name} — ${b.count} (${b.percent.toFixed(1)}%)
+ <div class="bar"><div class="fill" style="width:${b.percent}%"></div></div>
+ </div>`).join("");
 
-let count=Number(document.getElementById("window").value);
-let data=rounds.slice(-count);
-let min=data.length?Math.min(...data):0;
-let max=data.length?Math.max(...data):0;
-let avg=average(data);
+ const sorted=[...bins].sort((a,b)=>b.count-a.count);
+ document.getElementById("topRanges").innerHTML=count?
+ sorted.map((b,i)=>`<div class="item">${i+1}. ${b.name} — ${b.count} වාරයක් (${b.percent.toFixed(1)}%)</div>`).join("")
+ :"දත්ත ඇතුළත් කළ පසු මෙහි පෙන්වයි.";
 
-document.getElementById("analysis").innerHTML=`
-<p>විශ්ලේෂණය කළ වට: <b class="value">${data.length}</b></p>
-<p>සාමාන්‍ය අගය: <b class="value">${avg.toFixed(2)}x</b></p>
-<p>අඩුම අගය: <b>${min.toFixed(2)}x</b></p>
-<p>වැඩිම අගය: <b>${max.toFixed(2)}x</b></p>
-`;
-
-let recent20=rounds.slice(-20);
-let previous20=rounds.slice(-40,-20);
-let recentAvg=average(recent20);
-let previousAvg=average(previous20);
-
-let difference=recentAvg-previousAvg;
-let comparison=previous20.length?
-(difference>0?"වැඩි වී ඇත":difference<0?"අඩු වී ඇත":"වෙනසක් නැත")
-:"සංසන්දනයට ප්‍රමාණවත් පැරණි දත්ත නැත";
-
-document.getElementById("trend").innerHTML=`
-<p>අවසන් වට 20 සාමාන්‍යය:
-<b class="value">${recentAvg.toFixed(2)}x</b></p>
-<p>ඊට පෙර වට 20 සාමාන්‍යය:
-<b>${previous20.length?previousAvg.toFixed(2)+"x":"දත්ත නැත"}</b></p>
-<p>සාමාන්‍යයේ වෙනස: <b>${previous20.length?Math.abs(difference).toFixed(2)+"x":"-"}</b></p>
-<p>සංසන්දනය: <b class="value">${comparison}</b></p>
-`;
-
-document.getElementById("recent").innerText=
-rounds.slice(-20).reverse()
-.map(x=>x.toFixed(2)+"x").join(" | ")||"තවම දත්ත නැත";
+ document.getElementById("recent").innerHTML=rounds.length?
+ rounds.slice(-20).reverse().map((x,i)=>`<div class="item">${rounds.length-i}. රවුම — ${x.toFixed(2)}x</div>`).join("")
+ :"තවම දත්ත නැත.";
 }
 
-document.getElementById("value").addEventListener("keydown",e=>{
-if(e.key==="Enter")addRound();
-});
-
+function downloadCSV(){
+ if(!rounds.length){alert("බාගත කිරීමට දත්ත නැත.");return;}
+ let csv="Round,Multiplier\n";
+ rounds.forEach((x,i)=>csv+=(i+1)+","+x+"\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="aviator-data.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
 show();
 </script>
 </body>
