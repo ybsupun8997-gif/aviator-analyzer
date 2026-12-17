@@ -45,7 +45,10 @@ button{background:#16b981;color:#071b15;font-weight:bold}
 
 <div class="card">
 <h3>අගයන් අනුව සංඛ්‍යාතය</h3>
-<div id="ranges"></div>
+<div id="ranges"></div><h3>📈 රවුම්වල සජීවී ප්‍රස්ථාරය</h3>
+<div style="background:#101827;border-radius:10px;padding:10px">
+<canvas id="roundChart" width="600" height="260" style="width:100%;height:260px"></canvas>
+</div>
 </div>
 
 <div class="card">
@@ -111,10 +114,52 @@ function clearAll(){
   show();
  }
 }
-
+function drawChart(){
+ const canvas=document.getElementById("roundChart");
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#101827";
+ ctx.fillRect(0,0,w,h);
+ const data=rounds.slice(-20);
+ if(!data.length){
+  ctx.fillStyle="#ffffff";
+  ctx.fillText("දත්ත ඇතුළත් කරන්න",20,40);
+  return;
+ }
+ const max=Math.max(5,...data);
+ ctx.strokeStyle="#35445a";
+ ctx.beginPath();
+ for(let i=0;i<5;i++){
+  let y=20+i*(h-45)/4;
+  ctx.moveTo(35,y);
+  ctx.lineTo(w-10,y);
+ }
+ ctx.stroke();
+ ctx.strokeStyle="#42e6a4";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ data.forEach((v,i)=>{
+  let x=35+i*(w-50)/Math.max(1,data.length-1);
+  let y=h-25-(v/max)*(h-50);
+  if(i===0)ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+ data.forEach((v,i)=>{
+  let x=35+i*(w-50)/Math.max(1,data.length-1);
+  let y=h-25-(v/max)*(h-50);
+  ctx.fillStyle="#42e6a4";
+  ctx.beginPath();
+  ctx.arc(x,y,4,0,Math.PI*2);
+  ctx.fill();
+ });
+}
 function show(){
  const total=rounds.length;
  document.getElementById("total").textContent=total;
+ drawChart();
  const period=Number(document.getElementById("period").value);
  const data=rounds.slice(-period);
  const count=data.length;
@@ -154,7 +199,7 @@ function show(){
  rounds.slice(-20).reverse().map((x,i)=>`<div class="item">${rounds.length-i}. රවුම — ${x.toFixed(2)}x</div>`).join("")
  :"තවම දත්ත නැත.";
 }
-
+drawChart();
 function downloadCSV(){
  if(!rounds.length){alert("බාගත කිරීමට දත්ත නැත.");return;}
  let csv="Round,Multiplier\n";
