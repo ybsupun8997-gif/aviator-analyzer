@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#101010"/>
+  <path d="M285 35 115 280h115l-25 197 192-270H278z" fill="#ff3030"/>
+  <text x="256" y="390" text-anchor="middle" font-size="75" font-weight="bold" fill="white">AI</text>
+</svg>
